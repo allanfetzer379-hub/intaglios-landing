@@ -35,7 +35,8 @@
   var observer=new IntersectionObserver(function(entries){if(entries.some(function(e){return e.isIntersecting;})){observer.disconnect();dispatch('ViewContent',crypto.randomUUID());}},{threshold:0.1});
   observer.observe(offer);
  }
- fetch(c.url+'/rest/v1/rpc/get_pixel_config',{method:'POST',headers:{apikey:c.publishableKey,'Content-Type':'application/json'},body:'{}'}).then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(data){
+ fetch(c.url+'/rest/v1/rpc/get_site_product_pixel_config',{method:'POST',headers:{apikey:c.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({p_site:'intaglios',p_product:'emperor'})}).then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(data){
+  if(!data||data.site!=='intaglios'||data.product!=='emperor')throw Error();
   settings.facebook=(data.facebook||[]).filter(function(p){return p.enabled&&/^\d+$/.test(p.id);});
   settings.tiktok=(data.tiktok||[]).filter(function(p){return p.enabled&&/^[A-Za-z0-9]+$/.test(p.id);});
   if(settings.facebook.length){loadFacebook();settings.facebook.forEach(function(p){window.fbq('init',p.id);window.fbq('trackSingle',p.id,'PageView');});}
