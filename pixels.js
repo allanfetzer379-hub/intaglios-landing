@@ -12,12 +12,12 @@
  function persistent(){try{return window.localStorage;}catch(ignore){return null;}}
  function dispatch(event,id){
   if(!ready){pending.push([event,id]);return;}
-  ['facebook','tiktok'].forEach(function(platform){settings[platform].forEach(function(p){
+  ['facebook','tiktok'].forEach(function(platform){if(event==='CompleteRegistration'&&platform!=='facebook')return;settings[platform].forEach(function(p){
    var key='nk-event:'+platform+':'+p.id+':'+event+':'+id;
-   var storage=event==='Purchase'||event==='Lead'?persistent():session();
+   var storage=event==='Purchase'||event==='Lead'||event==='CompleteRegistration'?persistent():session();
    if(get(storage,key))return;
    try{
-    if(platform==='facebook')window.fbq('trackSingle',p.id,event,event==='Lead'?{}:product,{eventID:event+':'+id});
+    if(platform==='facebook')window.fbq('trackSingle',p.id,event,event==='Lead'||event==='CompleteRegistration'?{}:product,{eventID:event+':'+id});
     else window.ttq.instance(p.id).track(event==='Lead'?'SubmitForm':event,event==='Lead'?{}:{content_ids:product.content_ids,content_type:'product',quantity:1,value:1380,currency:'TWD'},{event_id:event+':'+id});
     put(storage,key,'1');
    }catch(ignore){/* A blocked pixel must not affect the checkout. */}
@@ -47,6 +47,7 @@
    if(id&&(settings.facebook.length||settings.tiktok.length)){
     dispatch('Purchase',id);
     dispatch('Lead',id); // Preserve existing lead campaigns while adding purchase reporting.
+    dispatch('CompleteRegistration',id);
     try{session().removeItem('nk-confirmed-order');session().removeItem('nk-checkout');}catch(ignore){}
    }
   }
